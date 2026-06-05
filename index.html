@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Páginas sueltas</title>
+<meta name="description" content="Apuntes, pensamientos y otras cosas que no caben en la cabeza." />
+<meta property="og:title" content="Páginas sueltas" />
+<meta property="og:description" content="Apuntes, pensamientos y otras cosas que no caben en la cabeza." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🕯️</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #F6F1E7;
+    --ink: #221C15;
+    --ink-soft: #463D31;
+    --muted: #9A8C76;
+    --accent: #A8472A;
+    --accent-deep: #87371F;
+    --line: #E3D9C8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    position: relative;
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Newsreader', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity: 0.035; mix-blend-mode: multiply;
+  }
+  #app { position: relative; z-index: 1; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+  /* Masthead */
+  .masthead { max-width: 660px; margin: 0 auto; padding: 64px 28px 0; text-align: center; }
+  .brand { display: block; width: 100%; padding: 0; }
+  .brand-title {
+    font-family: 'Fraunces', serif; font-optical-sizing: auto; font-weight: 500;
+    font-size: clamp(2.1rem, 6vw, 3rem); letter-spacing: -0.02em; margin: 0; line-height: 1.05;
+  }
+  .brand-tag { font-style: italic; color: var(--muted); font-size: 1.02rem; margin: 12px 0 0; }
+  .rule { height: 1px; background: var(--line); max-width: 64px; margin: 28px auto 0; }
+  .topnav {
+    display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 20px;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.2em;
+  }
+  .topnav .dot { color: var(--line); }
+
+  /* Links & buttons */
+  .link {
+    font-size: inherit; letter-spacing: inherit; color: var(--ink-soft);
+    padding: 2px 0; position: relative; transition: color .2s ease;
+  }
+  .link::after {
+    content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 0;
+    background: currentColor; transition: width .25s ease;
+  }
+  .link:hover { color: var(--ink); }
+  .link:hover::after { width: 100%; }
+  .link.accent { color: var(--accent); }
+  .link.accent:hover { color: var(--accent-deep); }
+  .link.danger { color: #9c4129; }
+
+  .btn {
+    font-family: 'Fraunces', serif; font-weight: 500; font-size: 0.95rem;
+    background: var(--ink); color: var(--paper); padding: 11px 26px; border-radius: 2px;
+    transition: background .2s ease, transform .15s ease, opacity .2s ease;
+  }
+  .btn:hover { background: var(--accent-deep); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.32; cursor: not-allowed; }
+
+  /* Stage */
+  .stage { max-width: 660px; margin: 0 auto; padding: 56px 28px 40px; min-height: 40vh; }
+
+  /* Feed */
+  .feed { display: flex; flex-direction: column; }
+  .card { padding: 36px 0; border-bottom: 1px solid var(--line); cursor: pointer;
+    opacity: 0; animation: fadeUp .7s cubic-bezier(.2,.7,.3,1) forwards; }
+  .card:first-child { padding-top: 8px; }
+  .meta, .article-meta {
+    display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--muted);
+  }
+  .card-title {
+    font-family: 'Fraunces', serif; font-optical-sizing: auto; font-weight: 500;
+    font-size: clamp(1.5rem, 3.4vw, 1.85rem); line-height: 1.18; letter-spacing: -0.015em;
+    margin: 12px 0 0; transition: color .2s ease;
+  }
+  .card:hover .card-title { color: var(--accent-deep); }
+  .card-excerpt { font-size: 1.08rem; line-height: 1.62; color: var(--ink-soft); margin: 14px 0 0; max-width: 56ch; }
+  .read-more {
+    display: inline-block; margin-top: 16px; font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.18em; color: var(--accent); transition: letter-spacing .25s ease;
+  }
+  .card:hover .read-more { letter-spacing: 0.26em; }
+
+  /* Article */
+  .article { animation: fadeUp .7s cubic-bezier(.2,.7,.3,1) both; }
+  .article-meta { text-align: center; }
+  .article-title {
+    font-family: 'Fraunces', serif; font-optical-sizing: auto; font-weight: 500;
+    font-size: clamp(2rem, 5.5vw, 2.6rem); line-height: 1.12; letter-spacing: -0.02em;
+    text-align: center; text-wrap: balance; margin: 16px 0 44px;
+  }
+  .article-body { font-size: 1.2rem; line-height: 1.8; color: var(--ink); }
+  .article-body p { margin: 0 0 1.4em; }
+  .article-body .lead::first-letter {
+    font-family: 'Fraunces', serif; font-weight: 500; float: left; font-size: 3.6em;
+    line-height: 0.74; padding: 0.05em 0.09em 0 0; color: var(--accent);
+  }
+  .ornament { text-align: center; color: var(--muted); letter-spacing: 0.6em; margin: 48px 0 28px; font-size: 1.1rem; }
+  .actions {
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.18em; padding-top: 8px;
+  }
+  .actions .spacer { flex: 1; }
+  .confirm { display: inline-flex; align-items: center; gap: 14px; color: var(--muted); }
+
+  /* Editor */
+  .editor { animation: fadeUp .6s ease both; }
+  .editor-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.2em; color: var(--muted); margin: 0 0 22px; }
+  .title-input, .body-input {
+    width: 100%; background: transparent; border: none; outline: none; color: var(--ink);
+    font-family: inherit; box-sizing: border-box;
+  }
+  .title-input {
+    font-family: 'Fraunces', serif; font-weight: 500; font-size: clamp(1.7rem, 4.4vw, 2.3rem);
+    letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 8px;
+  }
+  .title-input::placeholder { color: var(--line); }
+  .body-input {
+    font-size: 1.18rem; line-height: 1.78; resize: vertical; border-top: 1px solid var(--line);
+    padding-top: 22px; margin-top: 8px;
+  }
+  .body-input::placeholder { color: var(--muted); opacity: .7; font-style: italic; }
+  .editor-actions { display: flex; align-items: center; gap: 22px; margin-top: 30px; flex-wrap: wrap;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.18em; }
+
+  /* Export box */
+  .export { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 26px; }
+  .export h3 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 1.1rem; margin: 0 0 6px; }
+  .export p { color: var(--ink-soft); font-size: 1rem; line-height: 1.6; margin: 0 0 16px; max-width: 60ch; }
+  .export code { background: #ECE3D3; padding: 1px 6px; border-radius: 3px; font-size: .85em; }
+  .code-box {
+    width: 100%; min-height: 150px; background: #2A241C; color: #EFE7D6; border: none; border-radius: 4px;
+    padding: 16px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 0.82rem;
+    line-height: 1.55; resize: vertical; white-space: pre; overflow: auto;
+  }
+
+  /* Empty */
+  .empty { text-align: center; padding: 40px 0; color: var(--muted); }
+  .empty p { font-style: italic; font-size: 1.15rem; margin-bottom: 22px; }
+
+  /* Footer */
+  .foot {
+    max-width: 660px; margin: 40px auto 0; padding: 30px 28px 56px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.18em; color: var(--muted);
+  }
+  .foot-dot { color: var(--line); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   TUS DATOS — cambia el nombre y la frase de tu blog aquí:
+   ════════════════════════════════════════════════════════════ */
+const BLOG_NAME = "Páginas sueltas";
+const BLOG_TAGLINE = "apuntes, pensamientos y otras cosas que no caben en la cabeza";
+
+/* ════════════════════════════════════════════════════════════
+   TUS POSTS — esto es lo que ve todo el mundo.
+   Para publicar uno nuevo: escríbelo en "Escribir", pulsa
+   "Generar código para publicar", copia el bloque y pégalo
+   dentro de estos corchetes [ ]. El orden no importa: se
+   ordenan solos por fecha.
+   ════════════════════════════════════════════════════════════ */
+const POSTS = [
+  {
+    "id": "seed-1",
+    "date": "2026-05-28",
+    "title": "Sobre empezar de nuevo",
+    "body": "Hay una clase particular de silencio en las páginas en blanco. No es vacío, es expectativa. Como la cocina a las seis de la mañana, antes de que nadie la despierte.\n\nMe gusta pensar que empezar de nuevo no borra lo anterior, solo le pasa una página encima. Lo que escribimos antes sigue ahí, sosteniendo el peso de lo que viene. Quizá por eso cuesta tanto: no estamos abriendo un cuaderno nuevo, estamos confiando en que el viejo aguante.\n\nHoy decidí que este sería el lugar para guardar lo que pienso cuando creo que nadie escucha."
+  },
+  {
+    "id": "seed-2",
+    "date": "2026-05-15",
+    "title": "El arte de no hacer nada",
+    "body": "Pasé toda la tarde mirando cómo la luz cruzaba la pared. Empezó dorada, terminó casi rosa, y entre medias hubo como diez minutos en que no fue de ningún color que yo sepa nombrar.\n\nNos enseñaron que el tiempo solo cuenta si produce algo. Pero hay tardes que no producen nada y aun así me devuelven a mí mismo. Sospecho que eso también es trabajo, solo que de otra clase."
+  },
+  {
+    "id": "seed-3",
+    "date": "2026-04-30",
+    "title": "Cartas que nunca envié",
+    "body": "Tengo una carpeta llena de borradores que jamás mandé. Algunos por miedo, otros porque para cuando junté el valor ya no hacían falta.\n\nLas releo de vez en cuando. No para enviarlas —ese tren ya pasó— sino para recordar quién era yo cuando las escribí. Resulta que las palabras que no decimos también nos definen, solo que en negativo, como el molde de una ausencia."
+  }
+];
+
+/* ──────────────── motor del blog (no hace falta tocar) ──────────────── */
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const CORTOS = ["ENE","FEB","MAR","ABR","MAY","JUN","JUL","AGO","SEP","OCT","NOV","DIC"];
+const DRAFT_KEY = "blog-draft";
+
+function pd(iso){ const [y,m,d]=iso.split("-").map(Number); return {y,m:m-1,d}; }
+function longDate(iso){ const {y,m,d}=pd(iso); return d+" de "+MESES[m]+", "+y; }
+function shortDate(iso){ const {y,m,d}=pd(iso); return String(d).padStart(2,"0")+" "+CORTOS[m]+" "+y; }
+function todayISO(){ const t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); }
+function excerpt(b,n){ n=n||180; const f=b.replace(/\s+/g," ").trim(); return f.length>n ? f.slice(0,n).replace(/\s+\S*$/,"")+"…" : f; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function paras(b){ return b.split(/\n{2,}/).map(p=>p.trim()).filter(Boolean); }
+
+const state = { view: "list", activeId: null, draft: { title: "", body: "" } };
+const app = document.getElementById("app");
+
+function sorted(){ return POSTS.slice().sort((a,b)=> a.date < b.date ? 1 : -1); }
+function findPost(id){ return POSTS.find(p=>p.id===id); }
+
+function go(view, id){
+  state.view = view;
+  if (id !== undefined) state.activeId = id;
+  if (view === "edit") {
+    try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); if (d) state.draft = d; } catch(e){}
+  }
+  render(); window.scrollTo({ top: 0 });
+}
+function saveDraft(){
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(state.draft)); } catch(e){}
+}
+function discardDraft(){
+  state.draft = { title:"", body:"" };
+  try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
+  render();
+}
+
+window.onTitle = function(v){ state.draft.title = v; saveDraft(); var b=document.getElementById("genBtn"); if(b) b.disabled = !v.trim(); };
+window.onBody  = function(v){ state.draft.body  = v; saveDraft(); };
+
+window.generateCode = function(){
+  const obj = {
+    id: "p-" + Date.now(),
+    date: todayISO(),
+    title: state.draft.title.trim(),
+    body: state.draft.body.trim()
+  };
+  const snippet = "  " + JSON.stringify(obj, null, 2).replace(/\n/g, "\n  ") + ",";
+  const box = document.getElementById("codeBox");
+  const wrap = document.getElementById("exportWrap");
+  wrap.style.display = "block";
+  box.value = snippet;
+  box.focus(); box.select();
+  try { navigator.clipboard.writeText(snippet); } catch(e){}
+  wrap.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+
+function render(){
+  let html = "";
+
+  // masthead
+  html += '<header class="masthead">';
+  html += '<button class="brand" onclick="go(\'list\')">';
+  html += '<h1 class="brand-title">'+esc(BLOG_NAME)+'</h1>';
+  html += '<p class="brand-tag">'+esc(BLOG_TAGLINE)+'</p>';
+  html += '</button><div class="rule"></div>';
+  html += '<nav class="topnav"><button class="link" onclick="go(\'list\')">Archivo</button>';
+  html += '<span class="dot">·</span><button class="link accent" onclick="go(\'edit\')">Escribir</button></nav>';
+  html += '</header>';
+
+  html += '<main class="stage">';
+
+  if (state.view === "list") {
+    const list = sorted();
+    if (list.length === 0) {
+      html += '<div class="empty"><p>Aún no hay nada escrito.</p>'
+            + '<button class="btn" onclick="go(\'edit\')">Escribir la primera página</button></div>';
+    } else {
+      html += '<section class="feed">';
+      list.forEach(function(p,i){
+        html += '<article class="card" style="animation-delay:'+(i*90)+'ms" onclick="go(\'read\',\''+p.id+'\')">';
+        html += '<time class="meta">'+shortDate(p.date)+'</time>';
+        html += '<h2 class="card-title">'+esc(p.title)+'</h2>';
+        html += '<p class="card-excerpt">'+esc(excerpt(p.body))+'</p>';
+        html += '<span class="read-more">Seguir leyendo →</span></article>';
+      });
+      html += '</section>';
+    }
+  }
+
+  if (state.view === "read") {
+    const p = findPost(state.activeId);
+    if (p) {
+      html += '<article class="article">';
+      html += '<time class="article-meta">'+longDate(p.date)+'</time>';
+      html += '<h2 class="article-title">'+esc(p.title)+'</h2>';
+      html += '<div class="article-body">';
+      paras(p.body).forEach(function(para,idx){
+        html += '<p'+(idx===0?' class="lead"':'')+'>'+esc(para)+'</p>';
+      });
+      html += '</div><div class="ornament">· · ·</div>';
+      html += '<div class="actions"><button class="link" onclick="go(\'list\')">← Volver al archivo</button></div>';
+      html += '</article>';
+    }
+  }
+
+  if (state.view === "edit") {
+    html += '<section class="editor">';
+    html += '<p class="editor-label">Una página nueva</p>';
+    html += '<input id="t" class="title-input" placeholder="Título…" value="'+esc(state.draft.title)+'" oninput="onTitle(this.value)" />';
+    html += '<textarea id="b" class="body-input" rows="14" placeholder="Escribe aquí. Deja una línea en blanco para separar párrafos…" oninput="onBody(this.value)">'+esc(state.draft.body)+'</textarea>';
+    html += '<div class="editor-actions">';
+    html += '<button id="genBtn" class="btn"'+(state.draft.title.trim()?'':' disabled')+' onclick="generateCode()">Generar código para publicar</button>';
+    html += '<button class="link" onclick="go(\'list\')">Cerrar</button>';
+    html += '<button class="link danger" onclick="discardDraft()">Descartar borrador</button>';
+    html += '</div>';
+    html += '<div id="exportWrap" class="export" style="display:none">';
+    html += '<h3>Casi listo ✶</h3>';
+    html += '<p>Copiado al portapapeles (o cópialo del cuadro). Pégalo dentro de los corchetes <code>const POSTS = [ … ]</code> de tu archivo, guarda y vuelve a subirlo. Tu entrada quedará publicada.</p>';
+    html += '<textarea id="codeBox" class="code-box" readonly></textarea>';
+    html += '</div>';
+    html += '</section>';
+  }
+
+  html += '</main>';
+  html += '<footer class="foot"><span>'+esc(BLOG_NAME)+'</span><span class="foot-dot">·</span><span>escrito a mano, guardado en silencio</span></footer>';
+
+  app.innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
